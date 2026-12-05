@@ -121,3 +121,148 @@ export const settle = async (code: string, launch: Launch = {}) => {
   await run(...NAMES.map(name => stubs[name]), { remoteControl, teammate });
   return states.at(-1);
 };
+
+// The same opt-in from CC 2.1.337 (chunk-znj96b3a.js). The Desktop app's Code
+// tab gets its own path: q() is its request (CLAUDE_CODE_ASKED_BY_CODE_TAB in
+// --settings) and ne() its public opt-in (the Code tab owns the session, and
+// --settings turns Code Mode on and disables auto and bypass permission modes).
+export const OPT_IN_337 =
+  'function X(){let e=ye();return e.codeModeCaveatsAcceptedV1===!0&&e.codeModeAutoModeCaveatAcceptedV1===!0}var ge=new Set(["sdk-cli","sdk-ts","sdk-py"]);function q(){return u(fe("flagSettings")?.env,"CLAUDE_CODE_ASKED_BY_CODE_TAB")!==void 0}function I(e,n){if(!ae())return"runtime";if(!vc())return"no_bash";if(r.CLAUDE_CODE_REMOTE)return"entrypoint";let t=pe();if((t?(!ge.has(rs()??"")||q())&&!ne():rs()!=="cli")||e.workerOrSpare||e.thinClient||r.ANTHROPIC_UNIX_SOCKET!==void 0)return"entrypoint";if(Gt()||e.teammate||e.remoteControl||r.CLAUDE_BRIDGE_REATTACH_SESSION!==void 0)return"unattended";if(!t&&(xe(!1)||r.IS_DEMO!==void 0||r.CLAUBBIT))return"no_setup";if(t&&r.CLAUDE_AGENT_SDK_MCP_NO_PREFIX)return"unprefixed_tools";if(e.toolsLeaveReplOut)return"tools";if((n||qYa())&&t4t()!=="passed")return"engine";if(h()||O())return"provider";let o=f()&&!ps.some((d)=>Yt(d)&&de(fe(d)?.env));if(o&&W())return"credentials";if(M())return"compliance";let s=e.cliModel===void 0?ht():e.cliModel==="default"?nn(BNe()??Uc()):nn(e.cliModel);return uZn(s,o)?void 0:"model"}function ne(){let e=fe("flagSettings");return J$e()&&m(R("flagSettings"))==="on"&&e?.disableAutoMode==="disable"&&e.permissions?.disableBypassPermissionsMode==="disable"}async function qCc(e){let n=le();i.restarted=n!==void 0;let t=(ee)=>_({state:"refused",why:ee}),o=te(),s=sqe.CLAUDE_CODE_EXPERIMENTAL_CODE_MODE!==void 0,d=n===C;if(n!==void 0&&n!==C&&s)return t(n);let A=pe();if(A&&q())nGd();if(o.state!=="asked"){if(A&&o.state==="not_asked"&&m(R("flagSettings"))==="on")return i.askedIn="flagSettings",t(I(e,!1)==="entrypoint"?"entrypoint":o.turnedOffIn==="managed"?"admin":"turned_off");return _(o)}let D=I(e,!0),k=A&&o.source!=="flagSettings"&&D!=="entrypoint"&&D!=="provider"?"not_passed":D;if(k!==void 0){if(k==="engine")a("repl_engine_check",t4t(),{held:!0});return t(k)}if(A){i.headlessLaunch=e,i.policyPrincipal=w(),_({state:"on",source:o.source}),Foe();return}let U=L();if(U||!X()){if(d)return t(U?"gate":"unsaved");return oGd()}_({state:"on",source:o.source}),Foe()}';
+
+const NAMES_337 = [
+  'ye',
+  'u',
+  'fe',
+  'J$e',
+  'm',
+  'R',
+  'ae',
+  'vc',
+  'r',
+  'pe',
+  'rs',
+  'Gt',
+  'xe',
+  'qYa',
+  't4t',
+  'h',
+  'O',
+  'f',
+  'ps',
+  'Yt',
+  'de',
+  'W',
+  'M',
+  'ht',
+  'BNe',
+  'Uc',
+  'nn',
+  'uZn',
+  'le',
+  'i',
+  '_',
+  'te',
+  'sqe',
+  'C',
+  'nGd',
+  'a',
+  'w',
+  'Foe',
+  'L',
+  'oGd',
+];
+
+export interface Launch337 extends Launch {
+  /** The Desktop app's Code tab started this process (codeTabsOwnSession). */
+  codeTab?: boolean;
+  /** --settings carries CLAUDE_CODE_ASKED_BY_CODE_TAB. */
+  askedByCodeTab?: boolean;
+  /** --settings sets disableAutoMode and disableBypassPermissionsMode to "disable". */
+  modesDisabled?: boolean;
+}
+
+/** Runs the 2.1.337 start-up settle and returns the state it records. */
+export const settle337 = async (code: string, launch: Launch337 = {}) => {
+  const {
+    headless = true,
+    entrypoint = 'sdk-cli',
+    source = 'flagSettings',
+    caveatsAccepted = true,
+    remoteControl = false,
+    bgSession = false,
+    teammate = false,
+    codeTab = false,
+    askedByCodeTab = false,
+    modesDisabled = false,
+  } = launch;
+  const states: { state: string; why?: string }[] = [];
+  const flagSettings = {
+    env: {
+      ...(source === 'flagSettings'
+        ? { CLAUDE_CODE_EXPERIMENTAL_CODE_MODE: '1' }
+        : {}),
+      ...(askedByCodeTab ? { CLAUDE_CODE_ASKED_BY_CODE_TAB: '1' } : {}),
+    },
+    ...(modesDisabled
+      ? {
+          disableAutoMode: 'disable',
+          permissions: { disableBypassPermissionsMode: 'disable' },
+        }
+      : {}),
+  };
+  const stubs: Record<string, unknown> = {
+    ye: () => ({
+      codeModeCaveatsAcceptedV1: caveatsAccepted,
+      codeModeAutoModeCaveatAcceptedV1: caveatsAccepted,
+    }),
+    u: (env: Record<string, unknown> | undefined, key: string) => env?.[key],
+    fe: (name: string) => (name === 'flagSettings' ? flagSettings : undefined),
+    J$e: () => codeTab,
+    m: (value: unknown) => (value === '1' ? 'on' : 'unset'),
+    R: (name: string) =>
+      name === 'flagSettings'
+        ? flagSettings.env.CLAUDE_CODE_EXPERIMENTAL_CODE_MODE
+        : undefined,
+    ae: () => true,
+    vc: () => true,
+    r: {},
+    pe: () => headless,
+    rs: () => entrypoint,
+    Gt: () => bgSession,
+    xe: () => false,
+    qYa: () => false,
+    t4t: () => 'passed',
+    h: () => false,
+    O: () => false,
+    f: () => false,
+    ps: [],
+    Yt: () => false,
+    de: () => false,
+    W: () => false,
+    M: () => false,
+    ht: () => 'claude-opus-5-5',
+    BNe: () => undefined,
+    Uc: () => 'claude-opus-5-5',
+    nn: (model: string) => model,
+    uZn: () => true,
+    le: () => undefined,
+    i: {},
+    _: (state: { state: string; why?: string }) => states.push(state),
+    te: () => ({ state: 'asked', source }),
+    sqe: { CLAUDE_CODE_EXPERIMENTAL_CODE_MODE: '1' },
+    C: 'restart',
+    nGd: () => {},
+    a: () => {},
+    w: () => ({ read: true }),
+    Foe: () => {},
+    L: () => false,
+    oGd: () => states.push({ state: 'dialog' }),
+  };
+  const run = new Function(
+    ...NAMES_337,
+    'launch',
+    `${code};return qCc(launch);`
+  );
+  await run(...NAMES_337.map(name => stubs[name]), { remoteControl, teammate });
+  return states.at(-1);
+};

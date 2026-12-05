@@ -4,7 +4,13 @@ import { BRIDGE } from './graphContext';
 import { PatchGroup } from './index';
 import { writeCodeModeHeadlessHosts } from './codeModeHeadlessHosts';
 import { applyPatchImplementationsToGraph } from './nativeGraphDispatcher';
-import { KNOWN, OPT_IN, settle } from './codeModeOptIn.fixture';
+import {
+  KNOWN,
+  OPT_IN,
+  OPT_IN_337,
+  settle,
+  settle337,
+} from './codeModeOptIn.fixture';
 
 describe('writeCodeModeHeadlessHosts', () => {
   afterEach(() => {
@@ -91,5 +97,66 @@ describe('writeCodeModeHeadlessHosts', () => {
       writeCodeModeHeadlessHosts(KNOWN + OPT_IN.replace('"not_passed"', '"x"'))
     ).toBeNull();
     expect(writeCodeModeHeadlessHosts(OPT_IN)).toBeNull();
+  });
+});
+
+describe('writeCodeModeHeadlessHosts on CC 2.1.337', () => {
+  const patched = () => writeCodeModeHeadlessHosts(KNOWN + OPT_IN_337)!;
+
+  it('refuses a host entrypoint and an opt-in outside --settings without the patch', async () => {
+    const code = KNOWN + OPT_IN_337;
+    expect(await settle337(code, { entrypoint: 't3-code' })).toEqual({
+      state: 'refused',
+      why: 'entrypoint',
+    });
+    expect(await settle337(code, { source: 'shell' })).toEqual({
+      state: 'refused',
+      why: 'not_passed',
+    });
+  });
+
+  it('turns Code Mode on for a host with its own entrypoint', async () => {
+    expect(await settle337(patched(), { entrypoint: 't3-code' })).toEqual({
+      state: 'on',
+      source: 'flagSettings',
+    });
+  });
+
+  it("keeps Claude Code's own hosts on their own rules", async () => {
+    for (const entrypoint of ['claude-vscode', 'claude-desktop', 'mcp']) {
+      expect(await settle337(patched(), { entrypoint })).toEqual({
+        state: 'refused',
+        why: 'entrypoint',
+      });
+    }
+    expect(
+      await settle337(patched(), {
+        entrypoint: 'claude-desktop',
+        codeTab: true,
+        askedByCodeTab: true,
+        modesDisabled: true,
+      })
+    ).toEqual({ state: 'on', source: 'flagSettings' });
+  });
+
+  it('accepts the environment and user settings once the caveats were accepted', async () => {
+    for (const source of ['shell', 'userSettings']) {
+      expect(await settle337(patched(), { source })).toEqual({
+        state: 'on',
+        source,
+      });
+      expect(
+        await settle337(patched(), { source, caveatsAccepted: false })
+      ).toEqual({ state: 'refused', why: 'not_passed' });
+    }
+  });
+
+  it('leaves interactive launches alone', async () => {
+    expect(
+      await settle337(patched(), { headless: false, entrypoint: 't3-code' })
+    ).toEqual({ state: 'refused', why: 'entrypoint' });
+    expect(
+      await settle337(patched(), { headless: false, entrypoint: 'cli' })
+    ).toEqual({ state: 'on', source: 'flagSettings' });
   });
 });

@@ -42,6 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a patch that gives PostToolUse hooks the whole saved output of a shell call made by a Code Mode script, so a hook's rewrite no longer cuts the script's data to the preview (#1092) - @coleleavitt
 - Add a local router first-party patch: a local gateway host (`misc.routerFirstPartyHost`, for example `127.0.0.1:8090`) counts as api.anthropic.com, so Code Mode and claude.ai connectors stay available behind it, and `CLAUDE_CODE_PLAN_LABEL` can name the plan shown for an environment token
 - Add a skill upkeep patch: Claude Code's background memory pass also maintains agent-created skills in `~/.claude/skills` (frontmatter `created_by: agent`, never a pinned one, never a delete); `CLAUDE_SKILL_REVIEW=0` turns it off and `CLAUDE_SKILL_REVIEW_EVERY` spaces it out
+- Fix the AGENTS.md (and others) patch for Claude Code 2.1.337, whose CLAUDE.md reader takes a sixth parameter
+- Fix the Code Mode REPL PostToolUse for mods patch for Claude Code 2.1.337
+- Fix the Code Mode guide agent REPL patch for Claude Code 2.1.337, where the agent's `whenToUse` is a getter
+- Fix the Code Mode in -p and SDK hosts patch for Claude Code 2.1.337, which adds the Desktop Code tab's own opt-in to the entrypoint check and a provider case to the opt-in check
+- Fix the Code Mode in the Desktop app patch for Claude Code 2.1.337; a Code tab launch that asks for Code Mode itself keeps Claude Code's new rules for it (auto and bypass permission modes off)
 
 ## [v4.4.0](https://github.com/Piebald-AI/tweakcc/releases/tag/v4.4.0) - 2026-10-10
 

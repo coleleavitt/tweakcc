@@ -7,7 +7,7 @@
 // registration that does not name REPL (or Poll) is left out for the REPL and
 // Poll calls themselves, for every event in this table:
 //
-// CC 2.1.332 (chunk-cy4eag9j.js):
+// CC 2.1.332 (chunk-cy4eag9j.js; the same table is in 2.1.337's chunk-w5s2mnhf.js):
 //   var Ut={"tool.call":"tool",...,"classic.PermissionDenied":"tool_name",
 //     "classic.PostToolUse":"tool_name","classic.PostToolUseFailure":"tool_name"};
 //   function Xbo(e,o,n){...{let f=Ut[o];if(f===void 0||!hi()||!UQ(n))return e;
@@ -35,9 +35,13 @@ import { showDiff } from './index';
 export const writeCodeModeReplPostToolUseForMods = (
   oldFile: string
 ): string | null => {
+  // The table alone is the anchor: the filter after it gained branches in
+  // 2.1.337 (`if(o==="ui.render"&&...)` now comes before the tool.check test).
   const pattern =
-    /("classic\.PermissionDenied":"tool_name",)"classic\.PostToolUse":"tool_name",("classic\.PostToolUseFailure":"tool_name"\};function [$\w]+\([$\w]+,([$\w]+),[$\w]+\)\{if\(\3==="tool\.check")/g;
-  const matches = [...oldFile.matchAll(pattern)];
+    /([$\w]+)=\{("tool\.call":"tool",[^{}]*"classic\.PermissionDenied":"tool_name",)"classic\.PostToolUse":"tool_name",("classic\.PostToolUseFailure":"tool_name"\})/g;
+  const matches = [...oldFile.matchAll(pattern)].filter(m =>
+    oldFile.includes(`=${m[1]}[`)
+  );
   if (matches.length !== 1) {
     console.error(
       `patch: codeModeReplPostToolUseForMods: expected one Code Mode tool-hook table, found ${matches.length}`
@@ -45,8 +49,8 @@ export const writeCodeModeReplPostToolUseForMods = (
     return null;
   }
 
-  const [whole, before, after] = matches[0];
-  const replacement = before + after;
+  const [whole, table, before, after] = matches[0];
+  const replacement = `${table}={${before}${after}`;
   const start = matches[0].index!;
   const end = start + whole.length;
   const newFile = oldFile.slice(0, start) + replacement + oldFile.slice(end);

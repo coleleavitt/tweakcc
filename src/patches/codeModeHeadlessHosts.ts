@@ -51,10 +51,12 @@ const knownEntrypoints = (file: string): string | undefined =>
     : undefined);
 
 export const writeCodeModeHeadlessHosts = (oldFile: string): string | null => {
+  // CC 2.1.337: (t?(!ge.has(rs()??"")||q())&&!ne():rs()!=="cli"), the Code tab's opt-in (see codeModeDesktop).
   const entrypointCheck =
-    /\(([$\w]+)\?!([$\w]+)\.has\(([$\w]+)\(\)\?\?""\):\3\(\)!=="cli"\)/g;
+    /\(([$\w]+)\?(\(?)!([$\w]+)\.has\(([$\w]+)\(\)\?\?""\)(\|\|[$\w]+\(\)\)&&![$\w]+\(\))?:\4\(\)!=="cli"\)/g;
+  // CC 2.1.337 adds &&D!=="provider" before the ?.
   const optInCheck =
-    /([$\w]+)&&([$\w]+)\.source!=="flagSettings"&&([$\w]+)!=="entrypoint"\?"not_passed":\3/g;
+    /([$\w]+)&&([$\w]+)\.source!=="flagSettings"&&([$\w]+)!=="entrypoint"((?:&&\3!=="[a-z_]+")*)\?"not_passed":\3/g;
   const caveatsAccepted =
     /function ([$\w]+)\(\)\{let ([$\w]+)=[$\w]+\(\);return \2\.codeModeCaveatsAcceptedV1===!0&&\2\.codeModeAutoModeCaveatAcceptedV1===!0\}/g;
 
@@ -75,18 +77,25 @@ export const writeCodeModeHeadlessHosts = (oldFile: string): string | null => {
     return null;
   }
 
-  const [, headless, sdkEntrypoints, entrypoint] = entrypoints[0];
-  const [, headlessOptIn, asked, refusal] = optIns[0];
+  const [, headless, open, sdkEntrypoints, entrypoint, codeTab = ''] =
+    entrypoints[0];
+  if ((open === '(') !== (codeTab !== '')) {
+    console.error(
+      'patch: codeModeHeadlessHosts: the entrypoint check has an unexpected shape'
+    );
+    return null;
+  }
+  const [, headlessOptIn, asked, refusal, otherRefusals] = optIns[0];
   const accepted = caveats[0][1];
   // Applied back to front so the first edit does not move the second.
   const edits = [
     {
       match: entrypoints[0],
-      replacement: `(${headless}?!(${sdkEntrypoints}.has(${entrypoint}()??"")||${entrypoint}()!==void 0&&!${known}.has(${entrypoint}())):${entrypoint}()!=="cli")`,
+      replacement: `(${headless}?${open}!(${sdkEntrypoints}.has(${entrypoint}()??"")||${entrypoint}()!==void 0&&!${known}.has(${entrypoint}()))${codeTab}:${entrypoint}()!=="cli")`,
     },
     {
       match: optIns[0],
-      replacement: `${headlessOptIn}&&${asked}.source!=="flagSettings"&&!${accepted}()&&${refusal}!=="entrypoint"?"not_passed":${refusal}`,
+      replacement: `${headlessOptIn}&&${asked}.source!=="flagSettings"&&!${accepted}()&&${refusal}!=="entrypoint"${otherRefusals}?"not_passed":${refusal}`,
     },
   ].sort((a, b) => b.match.index! - a.match.index!);
 

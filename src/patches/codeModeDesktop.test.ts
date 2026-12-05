@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { writeCodeModeDesktop } from './codeModeDesktop';
 import { writeCodeModeHeadlessHosts } from './codeModeHeadlessHosts';
-import { KNOWN, OPT_IN, settle } from './codeModeOptIn.fixture';
+import {
+  KNOWN,
+  OPT_IN,
+  OPT_IN_337,
+  settle,
+  settle337,
+} from './codeModeOptIn.fixture';
 
 const desktop = { entrypoint: 'claude-desktop' };
 
@@ -45,5 +51,64 @@ describe('writeCodeModeDesktop', () => {
     expect(
       writeCodeModeDesktop(OPT_IN.replace('return"runtime"', 'return"x"'))
     ).toBeNull();
+  });
+});
+
+describe('writeCodeModeDesktop on CC 2.1.337', () => {
+  const tab = { entrypoint: 'claude-desktop', codeTab: true };
+
+  it('refuses the Code tab without the patch unless it uses the public opt-in', async () => {
+    expect(await settle337(KNOWN + OPT_IN_337, tab)).toEqual({
+      state: 'refused',
+      why: 'entrypoint',
+    });
+    expect(
+      await settle337(KNOWN + OPT_IN_337, {
+        ...tab,
+        askedByCodeTab: true,
+        modesDisabled: true,
+      })
+    ).toEqual({ state: 'on', source: 'flagSettings' });
+  });
+
+  it('turns Code Mode on in a Code tab launch that does not ask by itself', async () => {
+    const patched = writeCodeModeDesktop(KNOWN + OPT_IN_337)!;
+    expect(await settle337(patched, tab)).toEqual({
+      state: 'on',
+      source: 'flagSettings',
+    });
+    expect(await settle337(patched, { entrypoint: 'claude-vscode' })).toEqual({
+      state: 'refused',
+      why: 'entrypoint',
+    });
+    expect(
+      await settle337(patched, { ...tab, source: 'userSettings' })
+    ).toEqual({ state: 'refused', why: 'not_passed' });
+  });
+
+  it("keeps the Code tab's own opt-in rules when it asks", async () => {
+    const patched = writeCodeModeDesktop(KNOWN + OPT_IN_337)!;
+    expect(await settle337(patched, { ...tab, askedByCodeTab: true })).toEqual({
+      state: 'refused',
+      why: 'entrypoint',
+    });
+    expect(
+      await settle337(patched, {
+        ...tab,
+        askedByCodeTab: true,
+        modesDisabled: true,
+      })
+    ).toEqual({ state: 'on', source: 'flagSettings' });
+  });
+
+  it('takes the opt-in from user settings with the headless hosts patch', async () => {
+    for (const patched of [
+      writeCodeModeHeadlessHosts(writeCodeModeDesktop(KNOWN + OPT_IN_337)!)!,
+      writeCodeModeDesktop(writeCodeModeHeadlessHosts(KNOWN + OPT_IN_337)!)!,
+    ]) {
+      expect(
+        await settle337(patched, { ...tab, source: 'userSettings' })
+      ).toEqual({ state: 'on', source: 'userSettings' });
+    }
   });
 });

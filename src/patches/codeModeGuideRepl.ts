@@ -13,6 +13,8 @@
 //   source:"built-in",...
 //
 // (Bash, Read, WebFetch, WebSearch, or Glob, Grep, Read, WebFetch, WebSearch.)
+// CC 2.1.337 makes whenToUse a getter whose last sentence is conditional:
+//   get whenToUse(){return`...${bqe()?"":` **IMPORTANT:** ... continue via ${kn}.`}`},get tools(){...}
 // So in a Code Mode session it makes one tool call per search and per page,
 // and every page it reads enters its context whole (#111386).
 //
@@ -26,7 +28,7 @@ import { showDiff } from './index';
 
 export const writeCodeModeGuideRepl = (oldFile: string): string | null => {
   const pattern =
-    /(claude-code-guide agent that you can continue via [^`]*`,get tools\(\)\{return )([^{}]+)(\},source:"built-in")/g;
+    /(claude-code-guide agent that you can continue via [^`]*`(?:\}`\})?,get tools\(\)\{return )([^{}]+)(\},source:"built-in")/g;
   const matches = [...oldFile.matchAll(pattern)];
   if (matches.length !== 1) {
     console.error(
