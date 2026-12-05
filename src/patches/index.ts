@@ -72,6 +72,8 @@ import { writeConversationTitle } from './conversationTitle';
 import { writeHideStartupBanner } from './hideStartupBanner';
 import { writeHideCtrlGToEdit } from './hideCtrlGToEdit';
 import { writeHideStartupClawd } from './hideStartupClawd';
+import { writeRouterFirstParty } from './routerFirstParty';
+import { writeSkillReview } from './skillReview';
 import { writeIncreaseFileReadLimit } from './increaseFileReadLimit';
 import { writeSuppressLineNumbers } from './suppressLineNumbers';
 import { writeSuppressRateLimitOptions } from './suppressRateLimitOptions';
@@ -405,6 +407,20 @@ const PATCH_DEFINITIONS = [
     group: PatchGroup.MISC_CONFIGURABLE,
     description:
       'The "Clawd" icon on startup will be hidden for a cleaner look',
+  },
+  {
+    id: 'router-first-party',
+    name: 'Local router counts as first party',
+    group: PatchGroup.MISC_CONFIGURABLE,
+    description:
+      'A local gateway host (misc.routerFirstPartyHost) is treated like api.anthropic.com, keeping Code Mode and claude.ai connectors available',
+  },
+  {
+    id: 'skill-review',
+    name: 'Skill upkeep in the memory pass',
+    group: PatchGroup.MISC_CONFIGURABLE,
+    description:
+      "The background memory pass also maintains agent-created skills in ~/.claude/skills (frontmatter created_by: agent), the way Hermes's review does; CLAUDE_SKILL_REVIEW=0 turns it off",
   },
   {
     id: 'increase-file-read-limit',
@@ -1111,6 +1127,18 @@ export const buildPatchImplementations = (
     'hide-startup-clawd': {
       fn: c => writeHideStartupClawd(c),
       condition: !!config.settings.misc?.hideStartupClawd,
+    },
+    'router-first-party': {
+      fn: c =>
+        writeRouterFirstParty(
+          c,
+          config.settings.misc?.routerFirstPartyHost ?? ''
+        ),
+      condition: !!config.settings.misc?.routerFirstPartyHost,
+    },
+    'skill-review': {
+      fn: c => writeSkillReview(c),
+      condition: !!config.settings.misc?.skillReview,
     },
     'increase-file-read-limit': {
       fn: c => writeIncreaseFileReadLimit(c),

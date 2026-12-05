@@ -698,6 +698,8 @@ export const DEFAULT_SETTINGS: Settings = {
     hideStartupBanner: false,
     hideCtrlGToEdit: false,
     hideStartupClawd: false,
+    routerFirstPartyHost: '',
+    skillReview: false,
     increaseFileReadLimit: false,
     suppressLineNumbers: false,
     suppressRateLimitOptions: false,

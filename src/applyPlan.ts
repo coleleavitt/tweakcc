@@ -142,6 +142,10 @@ export function isPatchEnabledByConfig(
       return !!misc?.hideCtrlGToEdit;
     case 'hide-startup-clawd':
       return !!misc?.hideStartupClawd;
+    case 'skill-review':
+      return !!misc?.skillReview;
+    case 'router-first-party':
+      return !!misc?.routerFirstPartyHost;
     case 'increase-file-read-limit':
       return !!misc?.increaseFileReadLimit;
     case 'suppress-line-numbers':

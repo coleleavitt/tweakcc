@@ -72,6 +72,8 @@ export function MiscView({ onSubmit }: MiscViewProps) {
     hideStartupBanner: false,
     hideCtrlGToEdit: false,
     hideStartupClawd: false,
+    routerFirstPartyHost: '',
+    skillReview: false,
     increaseFileReadLimit: false,
     suppressLineNumbers: false,
     suppressRateLimitOptions: false,

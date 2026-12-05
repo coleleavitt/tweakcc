@@ -122,6 +122,8 @@ export interface MiscConfig {
   hideStartupBanner: boolean;
   hideCtrlGToEdit: boolean;
   hideStartupClawd: boolean;
+  routerFirstPartyHost: string;
+  skillReview: boolean;
   increaseFileReadLimit: boolean;
   suppressLineNumbers: boolean;
   suppressRateLimitOptions: boolean;

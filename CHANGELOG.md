@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a patch that lists CLAUDE_CODE_EXPERIMENTAL_CODE_MODE in /doctor and /status when a project or local settings file sets it, since Claude Code ignores it there (#1092) - @coleleavitt
 - Add a patch that keeps the whole text of a cut Code Mode script result in the REPL global `$0` and names it in the result (#1092) - @coleleavitt
 - Add a patch that gives PostToolUse hooks the whole saved output of a shell call made by a Code Mode script, so a hook's rewrite no longer cuts the script's data to the preview (#1092) - @coleleavitt
+- Add a local router first-party patch: a local gateway host (`misc.routerFirstPartyHost`, for example `127.0.0.1:8090`) counts as api.anthropic.com, so Code Mode and claude.ai connectors stay available behind it, and `CLAUDE_CODE_PLAN_LABEL` can name the plan shown for an environment token
+- Add a skill upkeep patch: Claude Code's background memory pass also maintains agent-created skills in `~/.claude/skills` (frontmatter `created_by: agent`, never a pinned one, never a delete); `CLAUDE_SKILL_REVIEW=0` turns it off and `CLAUDE_SKILL_REVIEW_EVERY` spaces it out
 
 ## [v4.4.0](https://github.com/Piebald-AI/tweakcc/releases/tag/v4.4.0) - 2026-10-10
 
