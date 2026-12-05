@@ -104,4 +104,25 @@ describe('writeCodeModeReplPostToolUseForMods', () => {
       )
     ).toBeNull();
   });
+
+  it('finds the table in the 2.1.337 filter, which tests ui.render first', () => {
+    const filter337 =
+      'var gr={"tool.call":"tool","tool.check":"tool","tool.judge":"tool","tool.run":"tool","classic.PreToolUse":"tool","classic.PermissionRequest":"tool_name","classic.PermissionDenied":"tool_name","classic.PostToolUse":"tool_name","classic.PostToolUseFailure":"tool_name"};function wfo(e,o,s){if(o==="ui.render"&&u5(s))return le(e,o,PCs);if(o==="tool.check"&&f5(s)&&s.op!==void 0&&!Wg(e))return le(e,o,(g)=>Object.hasOwn(g,"op"));{let g=gr[o];if(g===void 0||!ki()||!f5(s))return e;return le(e,o,(M)=>Tt(M[g]).some((O)=>gs(O)))}return e}';
+    const patched = writeCodeModeReplPostToolUseForMods(filter337)!;
+    expect(patched).toContain(
+      '"classic.PermissionDenied":"tool_name","classic.PostToolUseFailure":"tool_name"};function wfo('
+    );
+    expect(patched).not.toContain('"classic.PostToolUse":"tool_name"');
+    expect(patched.length).toBe(
+      filter337.length - '"classic.PostToolUse":"tool_name",'.length
+    );
+  });
+
+  it('ignores a table that no filter reads', () => {
+    expect(
+      writeCodeModeReplPostToolUseForMods(
+        'var gr={"tool.call":"tool","classic.PermissionDenied":"tool_name","classic.PostToolUse":"tool_name","classic.PostToolUseFailure":"tool_name"};'
+      )
+    ).toBeNull();
+  });
 });
