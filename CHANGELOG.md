@@ -7,14 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-- Keep tweakcc-patched native binaries when Claude Code re-verifies an installed version, and add `--install-hook` to re-apply customizations in the background after Claude Code replaces the binary
-- Add tmux graphics passthrough patch (#1023) - @gergesh
-- Add patches to skip the workspace trust and development channels dialogs (#1025) - @gergesh
-- Fix memory blowup when patching Claude Code 2.1.310 native binaries (#1053) - @gergesh
-- Never reuse bytes of a linked Bun bytecode payload when patching native binaries (Claude Code 2.1.310+) (#1056) - @coleleavitt
-- Fall back to the previous version's prompt data until prompts for a new Claude Code version are published, instead of skipping all prompt customizations (#1060) - @coleleavitt
 - Generate prompt data for a new Claude Code version from the previous version's prompts file (`tools/promptExtractor.js --modules --seed --previous`) (#1059) - @coleleavitt
-- Fix native patching for Claude Code 2.1.327 (#1077) - @gtkpad
 - Add a feature flag overrides patch: the `CLAUDE_INTERNAL_FC_OVERRIDES` env var (a JSON object) sets Claude Code's GrowthBook flags (#1084) - @coleleavitt
 - Add a nested teammates patch: agent-team teammates can start teammates of their own, which join the same team (#1085) - @coleleavitt
 - Add an agent model choice patch: the Agent tool's `model` parameter says when to pick haiku, sonnet or opus for a subagent (#1086) - @coleleavitt
@@ -47,6 +40,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix the Code Mode guide agent REPL patch for Claude Code 2.1.337, where the agent's `whenToUse` is a getter
 - Fix the Code Mode in -p and SDK hosts patch for Claude Code 2.1.337, which adds the Desktop Code tab's own opt-in to the entrypoint check and a provider case to the opt-in check
 - Fix the Code Mode in the Desktop app patch for Claude Code 2.1.337; a Code tab launch that asks for Code Mode itself keeps Claude Code's new rules for it (auto and bypass permission modes off)
+
+## [v4.5.0](https://github.com/Piebald-AI/tweakcc/releases/tag/v4.5.0) - 2026-12-01
+
+- Add tmux graphics passthrough patch (#1023) - @gergesh
+- Add patches to skip the workspace trust and development channels dialogs (#1025) - @gergesh
+- Keep tweakcc-patched native binaries when Claude Code re-verifies an installed version, and add `--install-hook` to re-apply customizations in the background after Claude Code replaces the binary (#1039) - @coleleavitt
+- Fix module parse gate rejecting `using` declarations on Node < 24 (#1041) - @coleleavitt
+- Fix memory blowup when patching Claude Code 2.1.310 native binaries (#1053) - @gergesh
+- Never reuse bytes of a linked Bun bytecode payload when patching native binaries (Claude Code 2.1.310+) (#1056) - @coleleavitt
+- Fall back to the previous version's prompt data until prompts for a new Claude Code version are published, instead of skipping all prompt customizations (#1060) - @coleleavitt
+- Add fix-input-task-list-overflow patch (#1073) - @VitalyOstanin
+- Reserve only the visible task list height in fullscreen input (#1074) - @VitalyOstanin
+- Fix native patching for Claude Code 2.1.327 (#1077) - @gtkpad
+- Skip plain-text REPL declarations in template escape test (#1079) - @mike1858
+- Add opt-in patch to keep /voice, /remote-control and cloud session commands working with a custom ANTHROPIC_BASE_URL or ANTHROPIC_AUTH_TOKEN when a claude.ai account is logged in (#1093) - @josefl03
 
 ## [v4.4.0](https://github.com/Piebald-AI/tweakcc/releases/tag/v4.4.0) - 2026-10-10
 
