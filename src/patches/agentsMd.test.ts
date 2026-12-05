@@ -281,3 +281,60 @@ describe('agentsMd CC 2.1.295', () => {
     expect((await read('/proj/AGENTS.md', 'Project')).info).toBeNull();
   });
 });
+
+describe('agentsMd CC 2.1.337', () => {
+  // chunk-e7v5b1rc.js from CC 2.1.337: the reader gained a sixth parameter, a
+  // readFile to use instead of the filesystem's.
+  const reader337 =
+    'async function OSt(e,o,s,g,h,y){try{let E,R=!1;if(h){let U=await h(e,VIn);return U===void 0?{info:null,includePaths:[]}:ASt(U,e,o,s)}if(g){let U=await eVr(g);switch(U.kind){case"absent":return{info:null,includePaths:[]};case"error":return jFn(U.code,e),{info:null,includePaths:[]};case"skipped":R=U.isDirectory,E=null;break;case"content":E=U.content;break}}else{let U=ne();E=await pC(y?{...U,readFile:y}:U,e,VIn,(z)=>{R=z.isDirectory()})}if(E===null){if(t(`[CLAUDE.md] skipping ${e}: not a regular file or exceeds ${VIn} byte limit`),!R)LFn();return{info:null,includePaths:[]}}return ASt(E,e,o,s)}catch(E){return ZKr(E,e),{info:null,includePaths:[]}}}';
+
+  it('adds the prologue to the six-parameter reader', () => {
+    const result = writeAgentsMd(reader337, altNames)!;
+    expect(result).toContain(
+      'async function OSt(e,o,s,g,h,y,tweakccAltPass){if(!tweakccAltPass&&'
+    );
+    expect(result).toContain(
+      'await OSt(e.slice(0,-9)+tweakccAlt,o,s,g,h,y,!0)'
+    );
+  });
+
+  it('loads the first existing alternative through the given readFile (executes)', async () => {
+    const files: Record<string, string> = { '/p/GEMINI.md': 'gemini' };
+    const body =
+      'const VIn=1048576,t=()=>{},LFn=()=>{},jFn=()=>{},ZKr=()=>{},eVr=async()=>({kind:"absent"}),ne=()=>({});' +
+      'const ASt=(content,path)=>({info:{path,content},includePaths:[]});' +
+      'async function pC(fs,p){let read=fs.readFile??(async()=>{let e=new Error("ENOENT");e.code="ENOENT";throw e});return read(p)}' +
+      writeAgentsMd(reader337, altNames)! +
+      'return OSt;';
+    const reader = new Function(body)() as (
+      ...args: unknown[]
+    ) => Promise<{ info: { path: string; content: string } | null }>;
+    const readFile = async (p: string) => {
+      if (!(p in files)) {
+        const e = new Error('ENOENT') as Error & { code: string };
+        e.code = 'ENOENT';
+        throw e;
+      }
+      return files[p];
+    };
+    const res = await reader(
+      '/p/CLAUDE.md',
+      'Project',
+      '/p/CLAUDE.md',
+      undefined,
+      undefined,
+      readFile
+    );
+    expect(res.info).toEqual({ path: '/p/GEMINI.md', content: 'gemini' });
+    files['/p/CLAUDE.md'] = 'claude';
+    const own = await reader(
+      '/p/CLAUDE.md',
+      'Project',
+      '/p/CLAUDE.md',
+      undefined,
+      undefined,
+      readFile
+    );
+    expect(own.info).toEqual({ path: '/p/CLAUDE.md', content: 'claude' });
+  });
+});
