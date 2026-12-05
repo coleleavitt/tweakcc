@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a patch that gives PostToolUse hooks the whole saved output of a shell call made by a Code Mode script, so a hook's rewrite no longer cuts the script's data to the preview (#1092) - @coleleavitt
 - Fix the AGENTS.md (and others) patch for Claude Code 2.1.337, whose CLAUDE.md reader takes a sixth parameter
 - Fix the Code Mode REPL PostToolUse for mods patch for Claude Code 2.1.337
+- Fix the Code Mode guide agent REPL patch for Claude Code 2.1.337, where the agent's `whenToUse` is a getter
 
 ## [v4.4.0](https://github.com/Piebald-AI/tweakcc/releases/tag/v4.4.0) - 2026-10-10
 

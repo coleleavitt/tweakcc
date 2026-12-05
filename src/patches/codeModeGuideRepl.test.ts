@@ -69,4 +69,21 @@ describe('writeCodeModeGuideRepl', () => {
       writeCodeModeGuideRepl(GUIDE.replace('get tools(){', 'tools(){'))
     ).toBeNull();
   });
+
+  it('adds the REPL tool when whenToUse is a getter (CC 2.1.337)', () => {
+    const guide337 =
+      'get whenToUse(){return`Use this agent when ...${bqe()?"":` **IMPORTANT:** Before spawning a new agent, check if there is already a running or recently completed claude-code-guide agent that you can continue via ${kn}.`}`},get tools(){return UA()&&gc()?[ke,Oe,jn,yc]:[io,Sr,Oe,jn,yc]},source:"built-in",baseDir:"built-in",model:"haiku",permissionMode:"dontAsk"';
+    const patched = writeCodeModeGuideRepl(guide337)!;
+    expect(toolsOf(patched.replace(/,source:.*$/, ''), false)).toEqual([
+      'Glob',
+      'Grep',
+      'Read',
+      'WebFetch',
+      'WebSearch',
+      'REPL',
+    ]);
+    expect(patched).toContain(
+      'continue via ${kn}.`}`},get tools(){return [...('
+    );
+  });
 });
