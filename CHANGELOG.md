@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix the Code Mode REPL PostToolUse for mods patch for Claude Code 2.1.337
 - Fix the Code Mode guide agent REPL patch for Claude Code 2.1.337, where the agent's `whenToUse` is a getter
 - Fix the Code Mode in -p and SDK hosts patch for Claude Code 2.1.337, which adds the Desktop Code tab's own opt-in to the entrypoint check and a provider case to the opt-in check
+- Fix the Code Mode in the Desktop app patch for Claude Code 2.1.337; a Code tab launch that asks for Code Mode itself keeps Claude Code's new rules for it (auto and bypass permission modes off)
 
 ## [v4.4.0](https://github.com/Piebald-AI/tweakcc/releases/tag/v4.4.0) - 2026-10-10
 

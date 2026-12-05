@@ -23,12 +23,20 @@
 // This patch adds "claude-desktop" to that set. Pre-warmed spares
 // (--await-claim) stay refused, and the opt-in still has to come from the env
 // block of --settings unless the Code Mode in -p and SDK hosts patch is on.
+//
+// CC 2.1.337 adds the Code tab's own opt-in between the set and the check:
+//   var ge=new Set([...]);function q(){return u(fe("flagSettings")?.env,"CLAUDE_CODE_ASKED_BY_CODE_TAB")!==void 0}
+//   function I(e,n){...if((t?(!ge.has(rs()??"")||q())&&!ne():rs()!=="cli")||...)return"entrypoint";
+// where ne() is the public opt-in (the tab owns the session, and --settings
+// turns Code Mode on and disables auto and bypass permission modes). A launch
+// that sets CLAUDE_CODE_ASKED_BY_CODE_TAB keeps exactly those rules with this
+// patch; the set only matters for a Code tab launch that does not.
 
 import { showDiff } from './index';
 
 export const writeCodeModeDesktop = (oldFile: string): string | null => {
   const pattern =
-    /([$\w]+=new Set\(\["sdk-cli","sdk-ts","sdk-py")(\]\);function [$\w]+\([$\w]+,[$\w]+\)\{if\(![$\w]+\(\)\)return"runtime")/g;
+    /([$\w]+=new Set\(\["sdk-cli","sdk-ts","sdk-py")(\]\);(?:function [$\w]+\(\)\{return [^{}]*"CLAUDE_CODE_ASKED_BY_CODE_TAB"[^{}]*\})?function [$\w]+\([$\w]+,[$\w]+\)\{if\(![$\w]+\(\)\)return"runtime")/g;
   const matches = [...oldFile.matchAll(pattern)];
   if (matches.length !== 1) {
     console.error(
